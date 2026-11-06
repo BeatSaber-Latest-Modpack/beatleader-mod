@@ -41,7 +41,7 @@ namespace BeatLeader.UI.Hub {
             }
         }
         
-        public BeatmapCharacteristicSO? BeatmapCharacteristic {
+        public BeatmapCharacteristic? BeatmapCharacteristic {
             get;
             set {
                 field = value;
@@ -51,7 +51,7 @@ namespace BeatLeader.UI.Hub {
                     FilterUpdatedEvent?.Invoke();
                 }
 
-                _difficultyPanel.Difficulties = value != null ? BeatmapLevel?.GetDifficulties(value).ToArray() : null;
+                _difficultyPanel.Difficulties = value.HasValue ? BeatmapLevel?.GetDifficulties(value.Value).ToArray() : null;
             }
         }
 

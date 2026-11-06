@@ -15,7 +15,7 @@ namespace BeatLeader.UI.Hub {
 
         public IEnumerable<IPanelListFilter<IReplayHeader>>? DependsOn { get; }
         public string FilterName => "Mode";
-        public BeatmapCharacteristicSO? BeatmapCharacteristic { get; private set; }
+        public BeatmapCharacteristic? BeatmapCharacteristic { get; private set; }
         public bool IsActive => BeatmapCharacteristic != null;
 
         public void Reset() {
@@ -25,7 +25,7 @@ namespace BeatLeader.UI.Hub {
         public event Action? FilterUpdatedEvent;
 
         public bool Matches(IReplayHeader value) {
-            var characteristic = BeatmapCharacteristic?.serializedName;
+            var characteristic = BeatmapCharacteristic?.SerializedName();
             return characteristic == null || value.ReplayInfo.SongMode == characteristic;
         }
 
@@ -47,7 +47,7 @@ namespace BeatLeader.UI.Hub {
             }
         }
 
-        public Action<BeatmapCharacteristicSO>? OnCharacteristicSelected { get; set; }
+        public Action<BeatmapCharacteristic>? OnCharacteristicSelected { get; set; }
 
         #endregion
 
@@ -65,7 +65,7 @@ namespace BeatLeader.UI.Hub {
 
         #region Callbacks
 
-        private void HandleBeatmapCharacteristicSelected(BeatmapCharacteristicSO characteristic) {
+        private void HandleBeatmapCharacteristicSelected(BeatmapCharacteristic characteristic) {
             BeatmapCharacteristic = characteristic;
             FilterUpdatedEvent?.Invoke();
             OnCharacteristicSelected?.Invoke(characteristic);
