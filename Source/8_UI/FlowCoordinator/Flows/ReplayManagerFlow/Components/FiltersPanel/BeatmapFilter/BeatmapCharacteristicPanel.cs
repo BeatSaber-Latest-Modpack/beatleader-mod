@@ -12,21 +12,21 @@ namespace BeatLeader.UI.Hub {
     internal class BeatmapCharacteristicPanel : ReactiveComponent {
         #region Setup
 
-        public IReadOnlyList<BeatmapCharacteristicSO>? Characteristics {
+        public IReadOnlyList<BeatmapCharacteristic>? Characteristics {
             get => _characteristics.Value;
             set => _characteristics.Value = value;
         }
 
-        public Action<BeatmapCharacteristicSO>? OnCharacteristicSelected { get; set; }
+        public Action<BeatmapCharacteristic>? OnCharacteristicSelected { get; set; }
 
         #endregion
 
         #region Construct
 
-        private State<IReadOnlyList<BeatmapCharacteristicSO>?> _characteristics = null!;
+        private State<IReadOnlyList<BeatmapCharacteristic>?> _characteristics = null!;
 
         protected override GameObject Construct() {
-            _characteristics = Remember<IReadOnlyList<BeatmapCharacteristicSO>?>(null);
+            _characteristics = Remember<IReadOnlyList<BeatmapCharacteristic>?>(null);
 
             return new Layout {
                 FlexItem = {
@@ -34,7 +34,7 @@ namespace BeatLeader.UI.Hub {
                 },
 
                 Children = {
-                    new BsSegmentedControl<BeatmapCharacteristicSO?> {
+                    new BsSegmentedControl<BeatmapCharacteristic?> {
                         FlexItem = {
                             FlexGrow = 1f,
                             FlexShrink = 1f,
@@ -44,15 +44,18 @@ namespace BeatLeader.UI.Hub {
                         Skew = 0f,
                         
                         sEnabled = _characteristics.Map(static x => x != null),
-                        sKey = _characteristics.Map(static x => x?.Count > 0 ? x[0] : null),
+                        sKey = _characteristics.Map(static x => x?.Count > 0 ? x[0] : (BeatmapCharacteristic?)null),
                         
                         sItems = _characteristics.Map(static list => (list ?? []).ToDictionary(
-                            static x => (BeatmapCharacteristicSO?)x,
-                            static x => new BsSegmentedControlItem(null, x.icon))
+                            static x => (BeatmapCharacteristic?)x,
+                            static x => new BsSegmentedControlItem(
+                                null,
+                                SongCore.Loader.beatmapCharacteristicCollection.GetBeatmapCharacteristicIcon(x)
+                            ))
                         ),
 
                         OnKeyChanged = x => {
-                            if (x != null) OnCharacteristicSelected?.Invoke(x);
+                            if (x.HasValue) OnCharacteristicSelected?.Invoke(x.Value);
                         }
                     },
 

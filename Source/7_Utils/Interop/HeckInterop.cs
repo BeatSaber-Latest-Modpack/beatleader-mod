@@ -34,7 +34,7 @@ namespace BeatLeader.Interop {
         }
 
         public static object CreateStartData(
-            string gameMode,
+            GameMode gameMode,
             in BeatmapKey beatmapKey,
             BeatmapLevel beatmapLevel,
             OverrideEnvironmentSettings? overrideEnvironmentSettings,
@@ -61,8 +61,7 @@ namespace BeatLeader.Interop {
                     null, // afterSceneSwitchToGameplayCallback
                     null, // levelFinishedCallback
                     null, // levelRestartedCallback
-                    null, // beatmapLevelData
-                    null  // recordingToolData
+                    null  // beatmapLevelData
                 }
             );
         }
