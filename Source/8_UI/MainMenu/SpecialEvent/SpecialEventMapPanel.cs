@@ -32,9 +32,16 @@ internal class SpecialEventMapPanel : ReactiveComponent {
     }
 
     public void CancelPreview() {
-        if (_songPreviewPlayer != null) {
-            _songPreviewPlayer.CrossfadeToDefault();
+        if (!_isPlayingPreview) {
+            return;
         }
+        _isPlayingPreview = false;
+
+        // Audio mixer is already destroyed during shutdown
+        if (_isQuitting || _songPreviewPlayer == null) {
+            return;
+        }
+        _songPreviewPlayer.CrossfadeToDefault();
     }
 
     #endregion
@@ -46,6 +53,13 @@ internal class SpecialEventMapPanel : ReactiveComponent {
 
     private AudioClip? _previewClip;
     private SongPreviewPlayer _songPreviewPlayer = null!;
+    private bool _isPlayingPreview;
+
+    private static bool _isQuitting;
+
+    static SpecialEventMapPanel() {
+        Application.quitting += () => _isQuitting = true;
+    }
 
     protected override GameObject Construct() {
         _map = Remember<PlatformEventMap?>(null);
@@ -171,6 +185,7 @@ internal class SpecialEventMapPanel : ReactiveComponent {
                     _previewClip = DownloadHandlerAudioClip.GetContent(www);
                     if (_previewClip != null && _songPreviewPlayer != null) {
                         _songPreviewPlayer.CrossfadeTo(_previewClip, 0, 1, _previewClip.length, null);
+                        _isPlayingPreview = true;
                     }
                 }
             }
