@@ -9,9 +9,12 @@ namespace BeatLeader.UI.Replayer.Desktop {
     internal class ReplayerDesktopScreenSystem : MonoBehaviour {
         #region Camera
 
-        public void SetRenderCamera(Camera camera) {
-            _screenCanvas.worldCamera = camera;
-            _screenCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+        public void SetRenderCamera(Camera? camera) {
+            // Without a camera the canvas stays an overlay, sorted above other overlays (e.g. Camera2's)
+            if (camera != null) {
+                _screenCanvas.worldCamera = camera;
+                _screenCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+            }
             _screenCanvas.sortingOrder = 1000;
         }
 
