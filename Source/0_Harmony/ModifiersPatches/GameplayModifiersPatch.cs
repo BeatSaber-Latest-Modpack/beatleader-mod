@@ -32,24 +32,12 @@ namespace BeatLeader {
         [UsedImplicitly]
         internal static void Prefix(ref float noteJumpMovementSpeed, ref float minRelativeNoteJumpSpeed)
         {
-            var multiplier = NoteJumpSpeedMultiplier();
+            var multiplier = SpeedModifiers.NoteJumpSpeedMultiplier();
             if (multiplier == 1f) return;
             noteJumpMovementSpeed *= multiplier;
             // NJS events are offsets from the starting NJS, so they have to be scaled the same way
             // or the jump durations and spawn-ahead time get out of proportion
             minRelativeNoteJumpSpeed *= multiplier;
-        }
-
-        // We want to compensate the speed of the AudioTimeSyncController by doing the opposite with the NJS,
-        // so notes get only half of the speed-up: njs * (1 + (speed - 1) / 2) / speed
-        internal static float NoteJumpSpeedMultiplier()
-        {
-            var setupData = BS_Utils.Plugin.LevelData?.GameplayCoreSceneSetupData;
-            // Practice speed replaces the modifier one in GameplayCoreInstaller, so there is nothing to compensate
-            if (setupData == null || setupData.practiceSettings != null) return 1f;
-
-            var speed = SpeedModifiers.SongSpeed();
-            return (1 + (speed - 1) / 2) / speed;
         }
     }
 
@@ -59,7 +47,7 @@ namespace BeatLeader {
         [UsedImplicitly]
         internal static void Postfix(VariableMovementDataProvider __instance)
         {
-            var multiplier = NJSPatch.NoteJumpSpeedMultiplier();
+            var multiplier = SpeedModifiers.NoteJumpSpeedMultiplier();
             if (multiplier == 1f) return;
             ref var interpolation = ref __instance._relativeNoteJumpSpeedInterpolation;
             interpolation._fromValue *= multiplier;

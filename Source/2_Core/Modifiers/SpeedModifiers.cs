@@ -36,5 +36,21 @@ namespace BeatLeader {
             }
             return 1f;
         }
+
+        // Notes only get half of the song speed-up
+        public static float NoteSpeed() {
+            return 1 + (SongSpeed() - 1) / 2;
+        }
+
+        // We want to compensate the speed of the AudioTimeSyncController by doing the opposite with the NJS,
+        // so notes get only half of the speed-up: njs * NoteSpeed() / SongSpeed()
+        // Public so other mods (JDFixer) can recover the map NJS and scale their jump distance
+        public static float NoteJumpSpeedMultiplier() {
+            var setupData = BS_Utils.Plugin.LevelData?.GameplayCoreSceneSetupData;
+            // Practice speed replaces the modifier one in GameplayCoreInstaller, so there is nothing to compensate
+            if (setupData == null || setupData.practiceSettings != null) return 1f;
+
+            return NoteSpeed() / SongSpeed();
+        }
     }
 }
