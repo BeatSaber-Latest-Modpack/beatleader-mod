@@ -173,8 +173,8 @@ namespace BeatLeader.Installers {
         #region Game mode stuff
 
         private string GetGameMode() {
-            string singleGM = GetStandardData()?.gameMode;
-            string multiGM = GetMultiData()?.gameMode;
+            string singleGM = GetStandardData()?.gameMode.ToString();
+            string multiGM = GetMultiData()?.gameMode.ToString();
 
             foreach (string mode in new[] { singleGM, multiGM }) {
                 if (mode != null && mode.Length > 0) {

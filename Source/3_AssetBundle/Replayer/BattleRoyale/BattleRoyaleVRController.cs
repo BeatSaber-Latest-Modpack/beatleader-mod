@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.XR;
 using Zenject;
 
 namespace BeatLeader {
@@ -15,7 +16,7 @@ namespace BeatLeader {
             _saberTrail._whiteSectionMaxDuration = 0.001f;
             _saberTrail._samplingFrequency = 120;
             _saberTrail._granularity = 45;
-            _saberTrail.Setup(coreColor, _movementData);
+            _saberTrail.Setup(coreColor, _movementData, SaberType);
 
             // Disabling so the trail won't initialize until turned back on
             _saberTrail.enabled = false;
@@ -34,6 +35,8 @@ namespace BeatLeader {
 
         #region Properties
 
+        private SaberType SaberType => node == XRNode.LeftHand ? SaberType.SaberA : SaberType.SaberB;
+
         [SerializeField] private Color coreColor = Color.red;
 
         [SerializeField] private float coreIntensity = 1f;
@@ -43,7 +46,7 @@ namespace BeatLeader {
             set {
                 if (coreColor == value) return;
                 coreColor = value;
-                _saberTrail.Setup(value, _movementData);
+                _saberTrail.Setup(value, _movementData, SaberType);
                 SetPropertyBlockDirty();
             }
         }

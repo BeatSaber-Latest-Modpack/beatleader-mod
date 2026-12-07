@@ -43,7 +43,7 @@ namespace BeatLeader.UI.Hub {
                     FilterUpdatedEvent?.Invoke();
                 }
 
-                _characteristicPanel.Characteristics = value?.GetCharacteristics().ToArray();
+                _characteristicPanel.Characteristics = value?.GetCharacteristics(GameplayType.BeatSaber);
             }
         }
 

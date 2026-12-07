@@ -96,7 +96,7 @@ namespace BeatLeader.Replayer {
 
             if (transitionData != null) {
                 transitionData.Init(
-                    gameMode: "Solo",
+                    gameMode: GameMode.Solo,
                     beatmapKey: launchData.BeatmapLevel.Key,
                     beatmapLevel: launchData.BeatmapLevel.Level,
                     overrideEnvironmentSettings: envSettings,

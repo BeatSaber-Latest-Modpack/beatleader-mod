@@ -51,7 +51,7 @@ namespace BeatLeader.UI.Hub {
                     FilterUpdatedEvent?.Invoke();
                 }
 
-                _difficultyPanel.Difficulties = value.HasValue ? BeatmapLevel?.GetDifficulties(value.Value).ToArray() : null;
+                _difficultyPanel.Difficulties = value.HasValue ? BeatmapLevel?.GetDifficulties(GameplayType.BeatSaber, value.Value).ToArray() : null;
             }
         }
 
