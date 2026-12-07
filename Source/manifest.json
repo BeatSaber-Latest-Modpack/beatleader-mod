@@ -15,7 +15,8 @@
     "BS Utils": "^1.12.1",
     "System.IO.Compression": "^4.6.0",
     "System.IO.Compression.FileSystem": "^4.6.0",
-    "Reactive": "^2.0.0"
+    "Reactive": "^2.0.0",
+    "ModifiersCore": "^1.0.0"
   },
   "loadAfter": [
     "BetterSongList",

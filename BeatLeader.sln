@@ -13,6 +13,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		README.md = README.md
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModifiersCore", "modifiers-core\ModifiersCore\ModifiersCore.csproj", "{1E2B0630-3244-41B6-B207-7ED13812322D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,6 +25,10 @@ Global
 		{A652D071-E511-4BD2-B49A-992C12385342}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A652D071-E511-4BD2-B49A-992C12385342}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A652D071-E511-4BD2-B49A-992C12385342}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1E2B0630-3244-41B6-B207-7ED13812322D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E2B0630-3244-41B6-B207-7ED13812322D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E2B0630-3244-41B6-B207-7ED13812322D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1E2B0630-3244-41B6-B207-7ED13812322D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
