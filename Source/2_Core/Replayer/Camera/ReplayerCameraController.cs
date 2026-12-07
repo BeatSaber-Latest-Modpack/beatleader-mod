@@ -84,16 +84,21 @@ namespace BeatLeader.Replayer {
             camera.gameObject.SetActive(true);
             camera.name = "ReplayerViewCamera";
 
+            // The smooth camera prefab is only configured as a standalone URP camera once
+            // SmoothCamera initializes it, which doesn't happen when it's disabled
+            var cameraData = camera.GetUniversalAdditionalCameraData();
+            cameraData.renderType = CameraRenderType.Base;
+
             if (InputUtils.UsesFPFC) {
                 _smoothCamera.gameObject.SetActive(false);
-                camera.stereoTargetEye = StereoTargetEyeMask.None;
+                cameraData.allowXRRendering = false;
                 camera.fieldOfView = 90;
             } else {
                 var trackedPoseDriver = camera.gameObject.AddComponent<TrackedPoseDriver>();
                 trackedPoseDriver.SetPoseSource(TrackedPoseDriver.DeviceType.GenericXRDevice, TrackedPoseDriver.TrackedPose.Center);
                 trackedPoseDriver.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
 
-                camera.stereoTargetEye = StereoTargetEyeMask.Both;
+                cameraData.allowXRRendering = true;
             }
 
             return camera;
