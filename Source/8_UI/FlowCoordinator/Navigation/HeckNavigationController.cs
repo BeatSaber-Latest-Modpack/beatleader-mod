@@ -44,7 +44,7 @@ namespace BeatLeader {
 
             // Initializing
             var startData = HeckInterop.CreateStartData(
-                info.mode,
+                GameMode.Solo,
                 level.Key,
                 level.Level,
                 null,
