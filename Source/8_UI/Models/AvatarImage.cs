@@ -19,7 +19,19 @@ namespace BeatLeader.Models {
             IsAnimated = isAnimated;
             _originalTexture = originalTexture;
             _gifImage = gifImage;
+            // Prevent scene transitions (Resources.UnloadUnusedAssets) from destroying cached textures
+            if (originalTexture != null) originalTexture.hideFlags |= HideFlags.DontUnloadUnusedAsset;
         }
+
+        /// <summary>
+        /// False if the underlying Unity texture was destroyed and the image must be reloaded.
+        /// </summary>
+        public bool IsValid => _originalTexture != null;
+
+        /// <summary>
+        /// The texture that can be displayed directly (static images only).
+        /// </summary>
+        public Texture2D StaticTexture => _originalTexture;
 
         public static AvatarImage Static(Texture2D texture) {
             return new AvatarImage(texture, false, null);
@@ -34,6 +46,7 @@ namespace BeatLeader.Models {
         #region PlaybackCoroutine
 
         public IEnumerator PlaybackCoroutine(RenderTexture targetTexture) {
+            if (!targetTexture.IsCreated()) targetTexture.Create();
             if (!IsAnimated) {
                 Graphics.Blit(_originalTexture, targetTexture);
                 yield break;

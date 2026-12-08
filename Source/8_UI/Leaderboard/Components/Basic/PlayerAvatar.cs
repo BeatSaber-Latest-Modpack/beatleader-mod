@@ -85,6 +85,7 @@ namespace BeatLeader.Components {
 
         private void OnDisable() {
             StopAllCoroutines();
+            tokenSource?.Cancel();
         }
 
         #endregion
@@ -132,6 +133,16 @@ namespace BeatLeader.Components {
         }
 
         private void OnAvatarLoadSuccess(AvatarImage avatarImage) {
+            // Async completion may arrive after the object was disabled; OnEnable will reload it
+            if (this == null || !gameObject.activeInHierarchy) return;
+
+            if (!avatarImage.IsAnimated) {
+                // Show static images directly: RenderTexture contents can be lost on scene
+                // transitions (e.g. after playing a map) and a single blit would never be redone
+                ShowTexture(avatarImage.StaticTexture);
+                return;
+            }
+
             ShowTexture(_bufferTexture);
             StartCoroutine(avatarImage.PlaybackCoroutine(_bufferTexture));
         }
