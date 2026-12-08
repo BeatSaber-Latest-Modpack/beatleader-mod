@@ -259,12 +259,14 @@ namespace BeatLeader.Replayer {
 
         public void StartReplayer(ReplayLaunchData data, Action? finishCallback) {
             data.ReplayWasFinishedEvent += HandleReplayWasFinished;
+            //following the live toggle state, not the launch argument: FPFC may have been toggled off in the menu.
+            //must be set before StartReplay, as its started event already reads it (e.g. the Camera2 interop)
+            InputUtils.OverrideUsesFPFC = _fpfcSettings.Enabled;
             if (!_launcher.StartReplay(data, finishCallback)) {
+                InputUtils.OverrideUsesFPFC = null;
                 UnpatchModifiers();
                 return;
             }
-            //following the live toggle state, not the launch argument: FPFC may have been toggled off in the menu
-            InputUtils.OverrideUsesFPFC = _fpfcSettings.Enabled;
         }
 
         public async Task StartLastReplayAsync() {
