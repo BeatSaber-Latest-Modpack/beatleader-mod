@@ -263,7 +263,8 @@ namespace BeatLeader.Replayer {
                 UnpatchModifiers();
                 return;
             }
-            InputUtils.OverrideUsesFPFC = InputUtils.HasFpfcArg && _fpfcSettings.Ignore ? _fpfcSettings.Enabled : null;
+            //following the live toggle state, not the launch argument: FPFC may have been toggled off in the menu
+            InputUtils.OverrideUsesFPFC = _fpfcSettings.Enabled;
         }
 
         public async Task StartLastReplayAsync() {
@@ -280,9 +281,10 @@ namespace BeatLeader.Replayer {
             launchData.ReplayWasFinishedEvent -= HandleReplayWasFinished;
             _scenesManager.PopScenes(0.3f);
 
-            _fpfcSettings.Enabled = InputUtils.OverrideUsesFPFC ?? InputUtils.HasFpfcArg;
+            var usedFpfc = InputUtils.UsesFPFC;
+            _fpfcSettings.Enabled = usedFpfc;
             InputUtils.OverrideUsesFPFC = null;
-            InputUtils.EnableCursor(!InputUtils.HasFpfcArg);
+            InputUtils.EnableCursor(!usedFpfc);
             UnpatchModifiers();
         }
 
