@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using BeatLeader.Models;
 using BeatLeader.Utils;
 using HarmonyLib;
@@ -62,7 +63,8 @@ namespace BeatLeader.DataManager {
         private void UpdateToggles() {
             if (!_gameplayController.gameObject.activeInHierarchy) return;
 
-            var toggles = ModifiersCore.ModifiersManager.Toggles();
+            // Destroyed toggles (from a panel that no longer exists) throw when touched
+            var toggles = ModifiersCore.ModifiersManager.Toggles()?.Where(t => t.Item1 != null).ToArray();
 
             if (toggles == null) { return; }
 
