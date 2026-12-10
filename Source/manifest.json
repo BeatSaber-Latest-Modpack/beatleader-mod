@@ -3,9 +3,9 @@
   "id": "BeatLeader",
   "name": "BeatLeader",
   "author": "",
-  "version": "0.10.0",
+  "version": "0.10.0+modpack.1",
   "description": "beatleader.com | In-game leaderboards for custom and OST maps | Score replays | Clans, events, playlists and much more",
-  "gameVersion": "1.46.0",
+  "gameVersion": "1.47.0",
   "dependsOn": {
     "SongCore": "^3.15.2",
     "LeaderboardCore": "^1.7.0",
