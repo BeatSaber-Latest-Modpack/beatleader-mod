@@ -85,6 +85,7 @@ namespace BeatLeader.Components {
 
         private void OnDisable() {
             StopAllCoroutines();
+            tokenSource?.Cancel();
         }
 
         #endregion
@@ -132,6 +133,13 @@ namespace BeatLeader.Components {
         }
 
         private void OnAvatarLoadSuccess(AvatarImage avatarImage) {
+            if (this == null || !gameObject.activeInHierarchy) return;
+
+            if (!avatarImage.IsAnimated) {
+                ShowTexture(avatarImage.StaticTexture);
+                return;
+            }
+
             ShowTexture(_bufferTexture);
             StartCoroutine(avatarImage.PlaybackCoroutine(_bufferTexture));
         }

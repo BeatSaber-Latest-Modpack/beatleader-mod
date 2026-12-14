@@ -33,9 +33,12 @@ namespace BeatLeader {
             Action<string> onFailCallback,
             CancellationToken token
         ) {
-            if (!forceUpdate && Cache.ContainsKey(url)) {
-                onSuccessCallback.Invoke(Cache[url]);
-                return;
+            if (!forceUpdate && Cache.TryGetValue(url, out var cached)) {
+                if (cached.IsValid) {
+                    onSuccessCallback.Invoke(cached);
+                    return;
+                }
+                Cache.Remove(url);
             }
 
             await TryDownload(url, onSuccessCallback, onFailCallback, token);

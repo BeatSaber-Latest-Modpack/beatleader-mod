@@ -19,7 +19,12 @@ namespace BeatLeader.Models {
             IsAnimated = isAnimated;
             _originalTexture = originalTexture;
             _gifImage = gifImage;
+            if (originalTexture != null) originalTexture.hideFlags |= HideFlags.DontUnloadUnusedAsset;
         }
+
+        public bool IsValid => _originalTexture != null;
+
+        public Texture2D StaticTexture => _originalTexture;
 
         public static AvatarImage Static(Texture2D texture) {
             return new AvatarImage(texture, false, null);
@@ -34,6 +39,7 @@ namespace BeatLeader.Models {
         #region PlaybackCoroutine
 
         public IEnumerator PlaybackCoroutine(RenderTexture targetTexture) {
+            if (!targetTexture.IsCreated()) targetTexture.Create();
             if (!IsAnimated) {
                 Graphics.Blit(_originalTexture, targetTexture);
                 yield break;
