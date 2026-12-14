@@ -17,6 +17,8 @@ namespace BeatLeader.Replayer.Tweaking {
 
         [Inject] private readonly DiContainer _container = null!;
 
+        private readonly HashSet<GameTweak> _installedTweaks = new();
+
         public IList<GameTweak> Tweaks => _tweaks;
 
         private readonly ObservableCollection<GameTweak> _tweaks = new() {
@@ -52,16 +54,22 @@ namespace BeatLeader.Replayer.Tweaking {
 
         private void PerformAction(ActionType action, IEnumerable<GameTweak> tweaks) {
             foreach (var tweak in tweaks) {
-                if (action != ActionType.Inject && !tweak.CanBeInstalled) continue;
+                if (action == ActionType.Dispose) {
+                    if (!_installedTweaks.Remove(tweak)) continue;
+                } else if (action != ActionType.Inject && !tweak.CanBeInstalled) {
+                    continue;
+                }
                 try {
                     switch (action) {
                         case ActionType.Inject:
                             _container.Inject(tweak);
                             break;
                         case ActionType.Initialize:
+                            _installedTweaks.Add(tweak);
                             tweak.Initialize();
                             break;
                         case ActionType.LateInitialize:
+                            _installedTweaks.Add(tweak);
                             tweak.LateInitialize();
                             break;
                         case ActionType.Dispose:
