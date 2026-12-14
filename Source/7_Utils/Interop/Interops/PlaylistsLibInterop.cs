@@ -5,12 +5,21 @@ using System.Reflection;
 
 namespace BeatLeader.Interop {
     internal static class PlaylistsLibInterop {
+        private static Assembly? GetAssembly() {
+            var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(assembly => assembly.GetName().Name == "BeatSaberPlaylistsLib");
+            if (assembly == null) {
+                Plugin.Log.Debug("BeatSaberPlaylistsLib is not loaded, skipping playlist interop");
+            }
+            return assembly;
+        }
+
         #region TryRefreshSongs
 
         public static bool TryRefreshPlaylists(bool fullRefresh) {
             try {
-                var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(assembly => assembly.GetName().Name == "BeatSaberPlaylistsLib");
-                var playlistManagerType = assembly!.GetType("BeatSaberPlaylistsLib.PlaylistManager");
+                var assembly = GetAssembly();
+                if (assembly == null) return false;
+                var playlistManagerType = assembly.GetType("BeatSaberPlaylistsLib.PlaylistManager");
                 var defaultManagerField = playlistManagerType.GetProperty("DefaultManager", BindingFlags.Static | BindingFlags.Public);
                 var refreshMethodInfo = playlistManagerType.GetMethod("RefreshPlaylists", BindingFlags.Instance | BindingFlags.Public);
 
@@ -29,8 +38,9 @@ namespace BeatLeader.Interop {
 
         public static BeatmapLevelPack? TryFindPlaylist(string filename) {
             try {
-                var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(assembly => assembly.GetName().Name == "BeatSaberPlaylistsLib");
-                var playlistManagerType = assembly!.GetType("BeatSaberPlaylistsLib.PlaylistManager");
+                var assembly = GetAssembly();
+                if (assembly == null) return null;
+                var playlistManagerType = assembly.GetType("BeatSaberPlaylistsLib.PlaylistManager");
                 
                 var defaultManagerField = playlistManagerType.GetProperty("DefaultManager", BindingFlags.Static | BindingFlags.Public);
                 
