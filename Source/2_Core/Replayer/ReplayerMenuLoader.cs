@@ -256,8 +256,11 @@ namespace BeatLeader.Replayer {
 
         public void StartReplayer(ReplayLaunchData data, Action? finishCallback) {
             data.ReplayWasFinishedEvent += HandleReplayWasFinished;
-            if (!_launcher.StartReplay(data, finishCallback)) return;
-            InputUtils.OverrideUsesFPFC = InputUtils.HasFpfcArg && _fpfcSettings.Ignore ? _fpfcSettings.Enabled : null;
+            InputUtils.OverrideUsesFPFC = _fpfcSettings.Enabled;
+            if (!_launcher.StartReplay(data, finishCallback)) {
+                InputUtils.OverrideUsesFPFC = null;
+                return;
+            }
         }
 
         public async Task StartLastReplayAsync() {
@@ -274,9 +277,10 @@ namespace BeatLeader.Replayer {
             launchData.ReplayWasFinishedEvent -= HandleReplayWasFinished;
             _scenesManager.PopScenes(0.3f);
 
-            _fpfcSettings.Enabled = InputUtils.OverrideUsesFPFC ?? InputUtils.HasFpfcArg;
+            var usedFpfc = InputUtils.UsesFPFC;
+            _fpfcSettings.Enabled = usedFpfc;
             InputUtils.OverrideUsesFPFC = null;
-            InputUtils.EnableCursor(!InputUtils.HasFpfcArg);
+            InputUtils.EnableCursor(!usedFpfc);
         }
 
         #endregion
