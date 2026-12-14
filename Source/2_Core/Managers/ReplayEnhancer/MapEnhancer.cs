@@ -1,6 +1,7 @@
-﻿using BeatLeader.Models;
+﻿using BeatLeader.Models.Replay;
+using ModifiersCore;
 using System.Collections.Generic;
-using BeatLeader.Models.Replay;
+using System.Linq;
 
 namespace BeatLeader.Core.Managers.ReplayEnhancer
 {
@@ -56,6 +57,8 @@ namespace BeatLeader.Core.Managers.ReplayEnhancer
             if (gameplayModifiers.failOnSaberClash) { result.Add("CS"); }
             if (gameplayModifiers.instaFail) { result.Add("IF"); }
             if (gameplayModifiers.energyType == GameplayModifiers.EnergyType.Battery) { result.Add("BE"); }
+
+            result.AddRange(ModifiersManager.CustomModifiers.Where(m => ModifiersManager.GetModifierState(m.Id)).Select(m => m.Id));
 
             return result;
         }

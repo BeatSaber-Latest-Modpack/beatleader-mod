@@ -119,9 +119,10 @@ namespace BeatLeader.Utils {
         #region Data Management
 
         private static GameplayModifiers.SongSpeed SongSpeedFromModifiers(string modifiers) {
-            if (modifiers.Contains("SS")) return GameplayModifiers.SongSpeed.Slower;
-            if (modifiers.Contains("SF")) return GameplayModifiers.SongSpeed.SuperFast;
-            if (modifiers.Contains("FS")) return GameplayModifiers.SongSpeed.Faster;
+            var codes = modifiers.Split(',');
+            if (codes.Contains("SS")) return GameplayModifiers.SongSpeed.Slower;
+            if (codes.Contains("SF")) return GameplayModifiers.SongSpeed.SuperFast;
+            if (codes.Contains("FS")) return GameplayModifiers.SongSpeed.Faster;
 
             return GameplayModifiers.SongSpeed.Normal;
         }

@@ -18,6 +18,7 @@ using ModestTree;
 using SiraUtil.Tools.FPFC;
 using UnityEngine;
 using Zenject;
+using ModifiersManager = ModifiersCore.ModifiersManager;
 
 namespace BeatLeader.Replayer {
     [PublicAPI]
@@ -246,6 +247,7 @@ namespace BeatLeader.Replayer {
                 beatmap,
                 data.EnvironmentInfo
             );
+            PatchModifiers(settings.IgnoreModifiers ? string.Empty : replays.First().replay.info.modifiers);
             //starting
             StartReplayer(data, finishCallback);
         }
@@ -255,6 +257,7 @@ namespace BeatLeader.Replayer {
             InputUtils.OverrideUsesFPFC = _fpfcSettings.Enabled;
             if (!_launcher.StartReplay(data, finishCallback)) {
                 InputUtils.OverrideUsesFPFC = null;
+                UnpatchModifiers();
                 return;
             }
         }
@@ -277,8 +280,32 @@ namespace BeatLeader.Replayer {
             _fpfcSettings.Enabled = usedFpfc;
             InputUtils.OverrideUsesFPFC = null;
             InputUtils.EnableCursor(!usedFpfc);
+            UnpatchModifiers();
         }
 
+        #endregion
+
+        #region Modifiers
+
+        private static readonly Dictionary<string, bool> modifierStates = new();
+
+        private static void PatchModifiers(string modifiers) {
+            var modifierList = modifiers.Split(',');
+            foreach (var modifier in ModifiersManager.CustomModifiers) {
+                if (!modifierStates.ContainsKey(modifier.Id)) {
+                    modifierStates[modifier.Id] = ModifiersManager.GetModifierState(modifier.Id);
+                }
+                ModifiersManager.SetModifierState(modifier.Id, modifierList.Contains(modifier.Id));
+            }
+        }
+
+        private static void UnpatchModifiers() {
+            foreach (var pair in modifierStates) {
+                ModifiersManager.SetModifierState(pair.Key, pair.Value);
+            }
+            modifierStates.Clear();
+        }
+        
         #endregion
 
         #region ReplayTools
