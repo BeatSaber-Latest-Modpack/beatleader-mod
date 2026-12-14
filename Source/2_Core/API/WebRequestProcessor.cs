@@ -302,7 +302,7 @@ namespace BeatLeader.WebRequests {
                 if (shouldRetry && RetryAttempt < RequestParams.RetryCount) {
                     await Retry();
                 } else {
-                    Plugin.Log.Info($"[Request({_requestTask.GetHashCode()})] Fail reason: {failReason}");
+                    Plugin.Log.Info($"[Request({_requestTask.GetHashCode()})] Fail reason: {failReason} ({(int)httpResponse.StatusCode} {httpResponse.RequestMessage?.Method} {httpResponse.RequestMessage?.RequestUri})");
                 }
             }
         }
