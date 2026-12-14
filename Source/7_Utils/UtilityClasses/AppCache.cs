@@ -72,7 +72,12 @@ namespace BeatLeader {
                 return;
             }
 
-            _saveTask = Task.Run(() => Save(join: false)).RunCatching();
+            var content = Serialize();
+            if (content == null) {
+                return;
+            }
+
+            _saveTask = Task.Run(() => Write(content)).RunCatching();
         }
 
         public void Save(bool join = true) {
@@ -85,9 +90,24 @@ namespace BeatLeader {
                 return;
             }
 
+            var content = Serialize();
+            if (content != null) {
+                Write(content);
+            }
+        }
+
+        private string? Serialize() {
             try {
-                var ser = JsonConvert.SerializeObject(_cache, Formatting.Indented);
-                File.WriteAllText(_path, ser);
+                return JsonConvert.SerializeObject(_cache, Formatting.Indented);
+            } catch (Exception ex) {
+                Plugin.Log.Error($"Failed to save cache ({typeof(T).Name})\n{ex}");
+                return null;
+            }
+        }
+
+        private void Write(string content) {
+            try {
+                File.WriteAllText(_path, content);
 
                 Plugin.Log.Debug($"Saved cache ({typeof(T).Name})");
             } catch (Exception ex) {
