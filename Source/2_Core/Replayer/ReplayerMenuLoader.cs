@@ -53,14 +53,7 @@ namespace BeatLeader.Replayer {
 
         internal async Task StartReplayFromLeaderboardAsync(Replay replay, Player player, Action? finishCallback = null) {
             var info = replay.info;
-            var beatmapHash = info.hash;
-            //try to load the beatmap, first attempt with replay hash, then with leaderboard hash if it fails
-            var beatmap = await LoadBeatmapForLeaderboardAsync(beatmapHash, info.mode, info.difficulty);
-            //if the beatmap still fails to load, force load the selected beatmap
-            if (!beatmap.HasValue) {
-                Plugin.Log.Warn("Beatmap load failed after two attempts; forcing selected beatmap load...");
-                beatmap = new(LeaderboardState.SelectedBeatmapLevel, LeaderboardState.SelectedBeatmapKey);
-            }
+            var beatmap = await LoadBeatmapForLeaderboardAsync(info.hash, info.mode, info.difficulty);
             var optionalData = await LoadOptionalDataAsync(replay.info, player);
             //start the replay
             StartReplayer(
@@ -74,7 +67,7 @@ namespace BeatLeader.Replayer {
             );
         }
 
-        private async Task<BeatmapLevelWithKey> LoadBeatmapForLeaderboardAsync(string beatmapHash, string mode, string difficulty) {
+        internal async Task<BeatmapLevelWithKey> LoadBeatmapForLeaderboardAsync(string beatmapHash, string mode, string difficulty) {
             var beatmap = await LoadBeatmapAsync(beatmapHash, mode, difficulty, CancellationToken.None);
             //if fails try to load with selected beatmap hash
             if (!beatmap.HasValue) {
@@ -82,7 +75,10 @@ namespace BeatLeader.Replayer {
                 beatmapHash = LeaderboardState.SelectedLeaderboardKey.Hash;
                 beatmap = await LoadBeatmapAsync(beatmapHash, mode, difficulty, CancellationToken.None);
             }
-            //
+            if (!beatmap.HasValue) {
+                Plugin.Log.Warn("Beatmap load failed after two attempts; forcing selected beatmap load...");
+                beatmap = new(LeaderboardState.SelectedBeatmapLevel, LeaderboardState.SelectedBeatmapKey);
+            }
             return beatmap;
         }
 
@@ -287,6 +283,8 @@ namespace BeatLeader.Replayer {
 
         #region ReplayTools
 
+        private const int HashLength = 40;
+
         private static BeatmapLevelWithKey _cachedBeatmap;
         private string? _cachedBeatmapHash;
         private string? _cachedBeatmapCharacteristic;
@@ -368,7 +366,7 @@ namespace BeatLeader.Replayer {
         }
 
         public async Task<BeatmapLevel?> GetBeatmapLevelByHashAsync(string hash, CancellationToken token) {
-            if (hash.Length == 40) {
+            if (hash.Length == HashLength) {
                 var fixedHash = _levelsModel._allLoadedBeatmapLevelsRepository._idToBeatmapLevel.Keys.FirstOrDefault(k => k.StartsWith(hash));
 
                 if (fixedHash != null) {
@@ -381,6 +379,10 @@ namespace BeatLeader.Replayer {
             }
             if (await _levelsModel.CheckBeatmapLevelDataExistsAsync(CustomLevelLoader.kCustomLevelPrefixId + hash, BeatmapLevelDataVersion.Original, token)) {
                 return _levelsModel.GetBeatmapLevel(CustomLevelLoader.kCustomLevelPrefixId + hash);
+            }
+
+            if (hash.Length > HashLength && hash.Take(HashLength).All(Uri.IsHexDigit)) {
+                return await GetBeatmapLevelByHashAsync(hash.Substring(0, HashLength), token);
             }
 
             return null;

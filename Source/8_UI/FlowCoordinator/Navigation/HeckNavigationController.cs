@@ -35,12 +35,19 @@ namespace BeatLeader {
 
             // Loading beatmap data
             var info = replay.info;
-            var level = await _replayerMenuLoader.LoadBeatmapAsync(
-                info.hash,
-                info.mode,
-                info.difficulty,
-                CancellationToken.None
-            );
+            var level = tryLoadSelectedMap
+                ? await _replayerMenuLoader.LoadBeatmapForLeaderboardAsync(info.hash, info.mode, info.difficulty)
+                : await _replayerMenuLoader.LoadBeatmapAsync(
+                    info.hash,
+                    info.mode,
+                    info.difficulty,
+                    CancellationToken.None
+                );
+
+            if (level.Level == null) {
+                await StartReplay();
+                return;
+            }
 
             // Initializing
             var startData = HeckInterop.CreateStartData(
