@@ -58,7 +58,7 @@ namespace BeatLeader.UI.Hub {
             _blockInvocation = false;
         }
 
-        [HarmonyPatch(typeof(LevelCollectionViewController), nameof(LevelCollectionViewController.HandleLevelCollectionTableViewDidSelectLevel))]
+        [HarmonyPatch(typeof(LevelCollectionViewController), nameof(LevelCollectionViewController.HandleLevelCollectionTableViewDidSelectLevel)), HarmonyPrefix]
         private static bool DidSelectLevelPrefix() {
             return !_blockInvocation;
         }
