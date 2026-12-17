@@ -18,6 +18,8 @@ namespace BeatLeader.Replayer.Emulation {
         [Inject] private readonly GameEnergyCounter _gameEnergyCounter = null!;
         [Inject] private readonly IReplayBeatmapEventsProcessor _beatmapEventsProcessor = null!;
         [Inject] private readonly IReplayBeatmapData _replayBeatmapData = null!;
+        [Inject] private readonly IBeatmapTimeController _beatmapTimeController = null!;
+        [Inject] private readonly IVirtualPlayersManager _playersManager = null!;
         [Inject] private readonly PlayerHeadAndObstacleInteraction _headAndObstacleInteraction = null!;
 
         #endregion
@@ -32,6 +34,7 @@ namespace BeatLeader.Replayer.Emulation {
             _beatmapEventsProcessor.NoteEventDequeuedEvent += HandleNoteBeatmapEventDequeued;
             _beatmapEventsProcessor.WallEventDequeuedEvent += HandleWallBeatmapEventDequeued;
             _beatmapEventsProcessor.EventQueueAdjustStartedEvent += HandleQueueAdjustStarted;
+            _beatmapEventsProcessor.EventQueueAdjustFinishedEvent += HandleQueueAdjustFinished;
         }
 
         private void OnDestroy() {
@@ -43,6 +46,7 @@ namespace BeatLeader.Replayer.Emulation {
             _beatmapEventsProcessor.NoteEventDequeuedEvent -= HandleNoteBeatmapEventDequeued;
             _beatmapEventsProcessor.WallEventDequeuedEvent -= HandleWallBeatmapEventDequeued;
             _beatmapEventsProcessor.EventQueueAdjustStartedEvent -= HandleQueueAdjustStarted;
+            _beatmapEventsProcessor.EventQueueAdjustFinishedEvent -= HandleQueueAdjustFinished;
         }
 
         private bool SetupEmulator(NoteEvent noteEvent, IReplayNoteComparator noteComparator) {
@@ -112,9 +116,60 @@ namespace BeatLeader.Replayer.Emulation {
 
         #endregion
 
+        #region Wall Energy
+
+        private const float WallEnergyDrainPerSecond = 1.3f;
+
+        private WallEvent? _currentWall;
+        private float _wallEnterEnergy;
+        private float _wallDrainPerSongSecond;
+        private float _wallExitTime;
+
+        private void StartWall(LinkedListNode<WallEvent> node) {
+            _currentWall = null;
+            var wall = node.Value;
+            var replayData = _playersManager.PrimaryPlayer.Replay.ReplayData;
+            if (!HasValidEnergy(node, replayData)) return;
+
+            var speed = replayData.GameplayModifiers.songSpeedMul * (replayData.PracticeSettings?.songSpeedMul ?? 1f);
+            _currentWall = wall;
+            _wallEnterEnergy = _gameEnergyCounter.energy;
+            _wallDrainPerSongSecond = WallEnergyDrainPerSecond / speed;
+            //replays have no exit time, so it is restored from the lost energy. Batteries drain in a few frames
+            var lostEnergy = _gameEnergyCounter.energyType is GameplayModifiers.EnergyType.Battery ? 0f : _wallEnterEnergy - wall.energy;
+            _wallExitTime = wall.time + Mathf.Max(0f, lostEnergy) / _wallDrainPerSongSecond;
+        }
+
+        private void FinishWall(float time) {
+            if (_currentWall is not { } wall || time < _wallExitTime) return;
+            _currentWall = null;
+            //during the playback energy is drained by the game itself
+            if (_beatmapEventsProcessor.QueueIsBeingAdjusted) SetEnergy(wall.energy);
+        }
+
+        private void SetEnergy(float energy) {
+            if (_gameEnergyCounter.energyType is GameplayModifiers.EnergyType.Battery) {
+                for (var i = _gameEnergyCounter.batteryLives; i > 0 && _gameEnergyCounter.energy - energy > 0.01f; i--) {
+                    _gameEnergyCounter.ProcessEnergyChange(-1f);
+                }
+            } else {
+                _gameEnergyCounter.ProcessEnergyChange(energy - _gameEnergyCounter.energy);
+            }
+        }
+
+        private static bool HasValidEnergy(LinkedListNode<WallEvent> node, IReplayData replayData) {
+            if (node.Value.energy > 0f) return true;
+            //zero is also written when the energy is unknown, so make sure that the player could have died there
+            var couldDie = replayData.FinishType is ReplayFinishType.Failed || replayData.GameplayModifiers.noFailOn0Energy;
+            return couldDie && !(node.Next?.Value.energy > 0f);
+        }
+
+        #endregion
+
         #region Callbacks
 
         private void HandleNoteBeatmapEventDequeued(LinkedListNode<NoteEvent> noteEventNode, IReplayNoteComparator noteComparator) {
+            FinishWall(noteEventNode.Value.CutTime);
             _lastNoteEvent = noteEventNode;
             var noteEvent = noteEventNode.Value;
             switch (noteEvent.eventType) {
@@ -134,6 +189,8 @@ namespace BeatLeader.Replayer.Emulation {
         }
 
         private void HandleWallBeatmapEventDequeued(LinkedListNode<WallEvent> wallEventNode) {
+            FinishWall(wallEventNode.Value.time);
+            StartWall(wallEventNode);
             _scoringMultisilencer.Enabled = false;
             _scoreController.HandlePlayerHeadDidEnterObstacles();
             _comboController.HandlePlayerHeadDidEnterObstacles();
@@ -146,6 +203,7 @@ namespace BeatLeader.Replayer.Emulation {
             _headAndObstacleInteraction._intersectingObstacles.Clear();
             if (!_beatmapEventsProcessor.CurrentEventHasTimeMismatch) return;
 
+            _currentWall = null;
             _scoreController.SetField("_modifiedScore", 0);
             _scoreController.SetField("_multipliedScore", 0);
             _scoreController.SetField("_immediateMaxPossibleMultipliedScore", 0);
@@ -168,6 +226,19 @@ namespace BeatLeader.Replayer.Emulation {
             _comboController.SetField("_maxCombo", 0);
 
             CountersPlusInterop.ResetMissedCounter();
+        }
+
+        private void HandleQueueAdjustFinished() {
+            var time = _beatmapTimeController.SongTime;
+            if (_currentWall is not { } wall) return;
+            if (time >= _wallExitTime) {
+                _currentWall = null;
+                SetEnergy(wall.energy);
+                return;
+            }
+            //stopped inside of the wall, the game drains the rest
+            var energy = _wallEnterEnergy - (time - wall.time) * _wallDrainPerSongSecond;
+            if (energy < _gameEnergyCounter.energy) SetEnergy(energy);
         }
 
         #endregion
