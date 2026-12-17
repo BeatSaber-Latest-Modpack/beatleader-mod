@@ -18,6 +18,7 @@ namespace BeatLeader.Replayer.Emulation {
         [Inject] private readonly GameEnergyCounter _gameEnergyCounter = null!;
         [Inject] private readonly IReplayBeatmapEventsProcessor _beatmapEventsProcessor = null!;
         [Inject] private readonly IReplayBeatmapData _replayBeatmapData = null!;
+        [Inject] private readonly PlayerHeadAndObstacleInteraction _headAndObstacleInteraction = null!;
 
         #endregion
 
@@ -141,6 +142,8 @@ namespace BeatLeader.Replayer.Emulation {
 
         private void HandleQueueAdjustStarted() {
             _lastEventIndex = 0;
+            //despawned walls never leave this list, so the game would keep draining energy
+            _headAndObstacleInteraction._intersectingObstacles.Clear();
             if (!_beatmapEventsProcessor.CurrentEventHasTimeMismatch) return;
 
             _scoreController.SetField("_modifiedScore", 0);
