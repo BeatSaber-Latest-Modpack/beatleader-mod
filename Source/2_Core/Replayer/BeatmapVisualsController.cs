@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using BeatLeader.Models;
+﻿using BeatLeader.Models;
 using BeatLeader.Utils;
 using IPA.Utilities;
 using UnityEngine.Playables;
@@ -8,7 +7,6 @@ using Zenject;
 using UnityEngine.UI;
 using HMUI;
 using System.Linq;
-using BeatLeader.Models.AbstractReplay;
 using TMPro;
 
 namespace BeatLeader.Replayer {
@@ -72,8 +70,8 @@ namespace BeatLeader.Replayer {
             _playbackController.PauseStateChangedEvent += HandlePauseStateChanged;
             _beatmapTimeController.SongSpeedWasChangedEvent += HandleSongSpeedChanged;
             _comboController.comboBreakingEventHappenedEvent += HandleComboDidBreak;
-            _beatmapEventsProcessor.NoteEventDequeuedEvent += HandleNoteBeatmapEventDequeued;
             _beatmapEventsProcessor.EventQueueAdjustStartedEvent += HandleQueueAdjustStarted;
+            _beatmapEventsProcessor.EventQueueAdjustFinishedEvent += HandleQueueAdjustFinished;
         }
 
         private void Start() {
@@ -86,8 +84,8 @@ namespace BeatLeader.Replayer {
             _playbackController.PauseStateChangedEvent -= HandlePauseStateChanged;
             _beatmapTimeController.SongSpeedWasChangedEvent -= HandleSongSpeedChanged;
             _comboController.comboBreakingEventHappenedEvent -= HandleComboDidBreak;
-            _beatmapEventsProcessor.NoteEventDequeuedEvent -= HandleNoteBeatmapEventDequeued;
             _beatmapEventsProcessor.EventQueueAdjustStartedEvent -= HandleQueueAdjustStarted;
+            _beatmapEventsProcessor.EventQueueAdjustFinishedEvent -= HandleQueueAdjustFinished;
         }
 
         #endregion
@@ -132,7 +130,8 @@ namespace BeatLeader.Replayer {
             if (_gameEnergyUIPanel == null || !_gameEnergyUIPanel.isActiveAndEnabled) return;
 
             var energyBar = _gameEnergyUIPanel.GetField<Image, GameEnergyUIPanel>("_energyBar");
-            if (!shouldBeLost && !energyBar.enabled) {
+            if (shouldBeLost && !energyBar.enabled) return;
+            if (!energyBar.enabled) {
                 var director = _gameEnergyUIPanel.GetField<
                     PlayableDirector, GameEnergyUIPanel>("_playableDirector");
                 director.Stop();
@@ -146,7 +145,7 @@ namespace BeatLeader.Replayer {
                 if (_energyIconEmpty != null) {
                     _energyIconEmpty.transform.localPosition = new(-59, 0);
                 }
-                _gameEnergyCounter.gameEnergyDidChangeEvent += _gameEnergyUIPanel.RefreshEnergyUI;
+                _gameEnergyCounter.gameEnergyDidChangeEvent += _gameEnergyUIPanel.HandleGameEnergyDidChange;
             }
             _gameEnergyUIPanel.RefreshEnergyUI(energy);
         }
@@ -189,12 +188,6 @@ namespace BeatLeader.Replayer {
             var didReach0Energy = _gameEnergyCounter.GetField<bool, GameEnergyCounter>("_didReach0Energy");
             ModifyEnergyPanel(_gameEnergyCounter.energy, didReach0Energy);
             PauseCutScoreSpawner(false);
-        }
-
-        private void HandleNoteBeatmapEventDequeued(LinkedListNode<NoteEvent> noteEventNode, IReplayNoteComparator noteComparator) {
-            if (noteEventNode.Next?.Value.eventTime > _beatmapTimeController.SongTime) {
-                HandleQueueAdjustFinished();
-            }
         }
 
         #endregion
