@@ -241,10 +241,9 @@ namespace BeatLeader.Replayer.Emulation {
         private static void NoteWasProcessedPostfix(GameEnergyCounter __instance) {
             if (_lastNoteEvent == null) return;
             var currentTime = _lastNoteEvent.Value.eventTime;
-            var prevTime = _lastNoteEvent.Previous?.Value.eventTime ?? 0;
             var nextTime = _lastNoteEvent.Next?.Value.eventTime ?? 0;
             //if does not have more notes on this frame updating the energy
-            if (Mathf.Abs(currentTime - nextTime) > 1e-6 && Mathf.Abs(currentTime - prevTime) > 1e-6) __instance.LateUpdate();
+            if (Mathf.Abs(currentTime - nextTime) > 1e-6) __instance.LateUpdate();
         }
 
         #endregion
