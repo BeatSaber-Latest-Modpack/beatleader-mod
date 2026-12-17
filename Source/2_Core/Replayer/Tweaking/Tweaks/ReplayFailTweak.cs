@@ -1,4 +1,5 @@
 ﻿using BeatLeader.Models;
+using BeatLeader.Models.AbstractReplay;
 using Zenject;
 
 namespace BeatLeader.Replayer.Tweaking {
@@ -17,8 +18,11 @@ namespace BeatLeader.Replayer.Tweaking {
 
         private void HandleReplayFinished() {
             //TODO: add br support
-            if (_launchData.MainReplay.ReplayData.FinishTime <= _timeController.SongTime) return;
-            _energyCounter.ProcessEnergyChange(-1f);
+            if (_launchData.IsBattleRoyale || _launchData.MainReplay.ReplayData.FinishType is not ReplayFinishType.Failed) return;
+            //a single change takes only one life when playing with the battery energy
+            for (var i = _energyCounter.batteryLives; i > 0; i--) {
+                _energyCounter.ProcessEnergyChange(-1f);
+            }
         }
     }
 }
