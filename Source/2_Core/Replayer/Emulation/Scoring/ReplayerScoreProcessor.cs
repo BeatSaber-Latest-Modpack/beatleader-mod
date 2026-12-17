@@ -243,7 +243,10 @@ namespace BeatLeader.Replayer.Emulation {
             var currentTime = _lastNoteEvent.Value.eventTime;
             var nextTime = _lastNoteEvent.Next?.Value.eventTime ?? 0;
             //if does not have more notes on this frame updating the energy
-            if (Mathf.Abs(currentTime - nextTime) > 1e-6) __instance.LateUpdate();
+            if (Mathf.Abs(currentTime - nextTime) > 1e-6) {
+                __instance.ProcessEnergyChange(__instance._nextFrameEnergyChange);
+                __instance._nextFrameEnergyChange = 0f;
+            }
         }
 
         #endregion
