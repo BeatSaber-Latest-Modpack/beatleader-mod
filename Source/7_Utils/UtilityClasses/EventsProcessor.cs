@@ -24,7 +24,9 @@ namespace BeatLeader {
         private LinkedListNode<T>? _currentEvent;
         private float _lastTime;
 
-        public void Tick(float time) {
+        public float? NextEventTime => _currentEvent is null ? null : _timeSelectorDelegate(_currentEvent.Value);
+
+        public void DequeueEvents(float time) {
             do {
                 var nextEvent = _currentEvent?.Value;
                 if (nextEvent is null) break;
@@ -35,7 +37,11 @@ namespace BeatLeader {
                 EventDequeuedEvent?.Invoke(_currentEvent!);
                 _currentEvent = _currentEvent!.Next;
             } while (true);
-            
+        }
+
+        public void Tick(float time) {
+            DequeueEvents(time);
+
             _lastTime = time;
             if (!QueueIsBeingAdjusted) return;
             

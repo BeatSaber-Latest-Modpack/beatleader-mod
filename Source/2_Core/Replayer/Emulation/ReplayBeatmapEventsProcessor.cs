@@ -99,8 +99,13 @@ namespace BeatLeader.Replayer.Emulation {
         public override void Tick() {
             if (!_allowProcess) return;
             var time = _beatmapTimeController.SongTime;
+            //notes and walls affect the same combo and energy, so they must be processed in chronological order
+            while (_wallEventsProcessor!.NextEventTime is { } wallTime && wallTime <= time) {
+                _noteEventsProcessor!.DequeueEvents(wallTime);
+                _wallEventsProcessor.DequeueEvents(wallTime);
+            }
             _noteEventsProcessor!.Tick(time);
-            _wallEventsProcessor!.Tick(time);
+            _wallEventsProcessor.Tick(time);
             _canCallQueueAdjustStartedEvent = true;
             _canCallQueueAdjustFinishedEvent = true;
         }
